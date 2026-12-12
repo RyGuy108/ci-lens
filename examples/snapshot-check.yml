@@ -1,0 +1,11 @@
+# Rebuild a devbox snapshot only when its inputs changed.
+# SNAPSHOT_COMMIT is whatever your platform records for the current snapshot.
+- name: Is the snapshot stale?
+  id: stale
+  run: |
+    pip install git+https://github.com/RyGuy108/ci-lens
+    if ci-lens stale --since-commit "$SNAPSHOT_COMMIT" --input scripts/setup.sh --fail-if-stale; then
+      echo "rebuild=false" >> "$GITHUB_OUTPUT"
+    else
+      echo "rebuild=true" >> "$GITHUB_OUTPUT"
+    fi

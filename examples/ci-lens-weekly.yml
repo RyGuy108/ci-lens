@@ -1,0 +1,30 @@
+# Weekly CI time and cost report in the run summary of your own repo.
+name: ci-lens
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: ci-lens.db
+          key: ci-lens-${{ github.run_id }}
+          restore-keys: ci-lens-
+      - run: pip install git+https://github.com/RyGuy108/ci-lens
+      - run: ci-lens fetch "$GITHUB_REPOSITORY" --days 30
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: ci-lens report --github-summary --html ci-lens.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-lens-report
+          path: ci-lens.html
