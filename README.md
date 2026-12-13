@@ -22,6 +22,36 @@ The report answers:
 
 Self-hosted, Windows and macOS jobs are timed but not priced.
 
+## See it run
+
+These images come from a real run against the last 120 days of
+`RyGuy108/inventory-cloud-service` (127 workflow runs, 218 jobs).
+
+![Terminal output of ci-lens fetch, report and stale](docs/images/cli-run.png)
+
+1. **Setup share:** setup steps (toolchains, dependencies, caches) took 100 min, 27% of the 6.3 runner hours.
+2. **Cost:** $2.86 with GitHub's per-minute rounding against $0.450 at per-second rates.
+3. **Top job:** `Verify / application` ran 85 times, with a median of 3.0 min and a p90 of 4.3 min.
+4. **Stale snapshot:** `pom.xml` (added with `--input`) changed twice since commit `c19ae9d`, the first time in the Jackson BOM update.
+5. **Exit code:** `--fail-if-stale` exits 1, so a workflow can rebuild only when needed.
+
+![HTML report header and jobs table](docs/images/report-jobs.png)
+
+1. **Headline:** runner time, setup share, retries and estimated cost for the whole window.
+2. **Job:** workflow and job name; one row per job and runner.
+3. **Median and p90:** typical and slow-case duration per run.
+4. **Setup:** share of that job's step time spent on setup.
+5. **Cost:** GitHub's billed price next to Jog's per-second estimate.
+
+![HTML report step categories and retried failures](docs/images/report-steps.png)
+
+1. **Where step time goes:** every step sorted into test, setup, build, checkout, lint, overhead and other.
+2. **Setup:** 100 min, almost as much as the tests themselves.
+3. **Failed, then passed on retry:** one `Verify / application` attempt failed on commit `9cd0bd0` and passed on a retry, wasting 1.6 min.
+
+Reproduce with `ci-lens fetch OWNER/REPO --days 120` and `ci-lens report --html report.html`, then
+`ci-lens stale --since-commit SHA --input pom.xml --db ci-lens.db --fail-if-stale` inside a full clone.
+
 ## Is the snapshot stale?
 
 Devboxes, CI caches and Docker images are fast only while they match the
